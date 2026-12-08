@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plate Macros</title>
+<meta name="claude:search" content="A food photo calorie and macro tracker. Snap or upload a picture of a meal and Claude estimates calories, protein, carbs, fat, fiber and sugar for each item, then logs it to the day. Shows daily rings against goals, a meal log you can edit, and a week chart. Like a photo food diary or nutrition log.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly kitchen-scale precision, quick to use mid-meal
+   IDEA: a diner order ticket — each meal is a ticket clipped to today's rail
+   PICTURE: the day's four macro rings, big, with the snap button at their heart
+   COLOUR and TYPE: white / deep plum night; tomato accent; protein berry, carbs saffron, fat olive; Figtree
+   LAYOUT: one column app, rings + snap on top, ticket log below, week bars, goals in a drawer */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16121a);--card:light-dark(#f6f3f1,#211b26);--ink:light-dark(#1b1418,#f3eef2);--mute:light-dark(#6d6168,#a99fa6);--line:light-dark(#e6dfdc,#352c3b);--tom:#e8432e;--p:#c2185b;--c:#e8a317;--f:#6b8e23;--k:var(--tom)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:720px;margin:0 auto;padding:16px max(4vw,14px) 60px}
+header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h1{font-size:32px;line-height:1.05;margin:0;font-weight:800;flex:1}
+h2{font-size:20px;margin:28px 0 10px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer;font-weight:600}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--tom);outline-offset:2px}
+.pri{background:var(--tom);border-color:var(--tom);color:#fff}
+.day{display:flex;align-items:center;gap:6px}.day b{min-width:110px;text-align:center}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center;margin-top:14px;background:var(--card);border-radius:24px;padding:18px}
+.rings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ring{text-align:center}.ring svg{width:100%;max-width:130px;display:block;margin:0 auto}
+.ring .v{font-size:13px;color:var(--mute)}.ring .n{font-weight:800;font-size:17px}
+.snap{display:flex;flex-direction:column;gap:10px}
+.drop{border:2px dashed var(--line);border-radius:18px;padding:18px;text-align:center;cursor:pointer;display:block;transition:border-color .2s}
+.drop:hover,.drop.over{border-color:var(--tom)}.drop strong{display:block;font-size:20px}
+.drop small{color:var(--mute)}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+textarea,input[type=text],input[type=number]{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px}
+.mute{color:var(--mute);font-size:14px}
+.ticket{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px;display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;border-top:6px dotted var(--bg)}
+.ticket.noimg{grid-template-columns:minmax(0,1fr)}
+.ticket img{width:84px;height:84px;object-fit:cover;border-radius:12px}
+.th{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}.th b{font-size:17px}
+.items{margin:6px 0 0;padding:0;list-style:none;font-size:14px}
+.items li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}
+.items li span:last-child{white-space:nowrap;color:var(--mute)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;font-size:13px}
+.chip{padding:2px 9px;border-radius:99px;color:#fff;white-space:nowrap}
+.acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.acts button{min-height:36px;font-size:14px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:150px}
+.bar{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:12px;color:var(--mute)}
+.bar i{display:block;background:var(--tom);border-radius:6px 6px 2px 2px;min-height:2px;transition:height .4s}
+.bar.over i{background:var(--p)}.bar.today b{color:var(--ink)}
+.goal{height:0;border-top:2px dashed var(--mute);position:relative}
+dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);width:min(560px,94vw);padding:20px;box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#0007}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.grid label{font-size:14px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}
+td input{padding:6px;min-width:56px}
+.busy{display:none;align-items:center;gap:10px}.busy.on{display:flex}
+.spin{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--tom);border-radius:50%;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}.bar i{transition:none}}
+.err{color:var(--tom);font-size:14px}
+@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}h1{font-size:28px}}
+</style></head><body><div class="wrap">
+<header><h1>Plate Macros</h1>
+<div class="day"><button id="prev" aria-label="Previous day">‹</button><b id="dlabel">Today</b><button id="next" aria-label="Next day">›</button></div>
+<button id="goalsBtn">Goals</button></header>
+
+<section class="hero">
+<div class="rings" id="rings"></div>
+<div class="snap">
+<label class="drop" id="drop" for="file"><strong>Snap your food</strong><small>Take a photo or drop one here</small></label>
+<input type="file" id="file" accept="image/*" capture="environment">
+<textarea id="note" rows="2" placeholder="Optional: describe it, or add detail (e.g. “large bowl, cooked in butter”)"></textarea>
+<button class="pri" id="textOnly">Log from description</button>
+<div class="busy" id="busy"><div class="spin"></div><span id="busyT">Reading your plate…</span></div>
+<div class="err" id="err"></div>
+<div class="mute" id="store"></div>
+</div></section>
+
+<h2 id="logH">Meals</h2><div id="log"></div>
+<h2>Last 7 days</h2><div class="week" id="week"></div>
+<p class="mute">Estimates from photos are approximate (often ±20%). Tap Edit on any meal to correct portions.</p>
+</div>
+
+<dialog id="goalsD"><h2 style="margin-top:0">Daily goals</h2>
+<form id="goalsF" class="grid"></form>
+<div class="acts" style="justify-content:flex-end"><button id="gCancel">Cancel</button><button class="pri" id="gSave">Save</button></div></dialog>
+
+<dialog id="editD"><h2 style="margin-top:0" id="eTitle">Edit meal</h2>
+<input type="text" id="eName" aria-label="Meal name">
+<div class="scroll" style="margin-top:10px"><table id="eTable"></table></div>
+<div class="acts"><button id="eAdd">Add item</button></div>
+<div class="acts" style="justify-content:flex-end"><button id="eCancel">Cancel</button><button class="pri" id="eSave">Save</button></div></dialog>
+
+<script>
+{
+const M=[{k:'kcal',n:'Calories',u:'',col:'var(--k)',g:2200},{k:'protein',n:'Protein',u:'g',col:'var(--p)',g:150},{k:'carbs',n:'Carbs',u:'g',col:'var(--c)',g:230},{k:'fat',n:'Fat',u:'g',col:'var(--f)',g:70}];
+const EXTRA=[{k:'fiber',n:'Fiber',g:30},{k:'sugar',n:'Sugar',g:50}];
+const ALL=[...M,...EXTRA];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=+v;return isFinite(n)&&n>0?n:0};
+const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+let cur=new Date();cur.setHours(12,0,0,0);
+let meals={};let goals=Object.fromEntries(ALL.map(m=>[m.k,m.g]));
+let db=null,uid=null,col=null,sample=null;
+const LS='plateMacros.v1';
+const lsLoad=()=>{try{const d=JSON.parse(localStorage.getItem(LS)||'{}');if(d.meals)meals=d.meals;if(d.goals)goals={...goals,...d.goals}}catch(e){}};
+const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify({meals,goals}))}catch(e){}};
+lsLoad();
+
+function totals(list){const t=Object.fromEntries(ALL.map(m=>[m.k,0]));for(const ml of list)for(const it of ml.items||[])for(const m of ALL)t[m.k]+=num(it[m.k]);return t}
+const dayMeals=k=>Object.values(meals).filter(m=>m.date===k).sort((a,b)=>a.ts-b.ts);
+
+function ring(m,v){const g=num(goals[m.k])||1,p=Math.min(v/g,1),r=42,C=2*Math.PI*r,over=v>g;
+return `<div class="ring"><svg viewBox="0 0 100 100" role="img" aria-label="${m.n} ${Math.round(v)} of ${g}"><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--line)" stroke-width="10"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="${m.col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 50 50)"/><text x="50" y="50" text-anchor="middle" font-size="19" font-weight="800" fill="currentColor">${Math.round(v)}</text><text x="50" y="66" text-anchor="middle" font-size="10" fill="currentColor" opacity=".6">${over?'+'+Math.round(v-g)+' over':Math.round(g-v)+' left'}</text></svg><div class="n">${m.n}</div><div class="v">goal ${g}${m.u}</div></div>`}
+
+function render(){
+const k=dkey(cur),today=dkey(new Date()),list=dayMeals(k),t=totals(list);
+$('dlabel').textContent=k===today?'Today':cur.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+$('next').disabled=k>=today;
+$('rings').innerHTML=M.map(m=>ring(m,t[m.k])).join('');
+$('logH').textContent=`Meals · ${Math.round(t.kcal)} kcal · fiber ${Math.round(t.fiber)}g · sugar ${Math.round(t.sugar)}g`;
+$('log').innerHTML=list.length?list.map(ml=>{const s=totals([ml]);return `<article class="ticket${ml.thumb?'':' noimg'}">${ml.thumb&&ml.thumb.startsWith('data:image/')?`<img src="${esc(ml.thumb)}" alt="">`:''}<div><div class="th"><b>${esc(ml.name)}</b><span class="mute">${new Date(ml.ts).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})} · ${Math.round(s.kcal)} kcal</span></div>
+<ul class="items">${(ml.items||[]).map(it=>`<li><span>${esc(it.name)}${it.portion?' · '+esc(it.portion):''}</span><span>${Math.round(num(it.kcal))} kcal</span></li>`).join('')}</ul>
+<div class="chips"><span class="chip" style="background:var(--p)">P ${Math.round(s.protein)}g</span><span class="chip" style="background:var(--c)">C ${Math.round(s.carbs)}g</span><span class="chip" style="background:var(--f)">F ${Math.round(s.fat)}g</span><span class="mute">fiber ${Math.round(s.fiber)}g · sugar ${Math.round(s.sugar)}g</span></div>
+<div class="acts"><button data-e="${esc(ml.id)}">Edit</button><button data-d="${esc(ml.id)}">Delete</button></div></div></article>`}).join(''):'<p class="mute">Nothing logged yet. Snap a photo of your next meal.</p>';
+const days=[...Array(7)].map((_,i)=>{const d=new Date(cur);d.setDate(d.getDate()-6+i);return d});
+const vals=days.map(d=>totals(dayMeals(dkey(d))).kcal),g=num(goals.kcal)||1,max=Math.max(g*1.15,...vals);
+$('week').innerHTML=days.map((d,i)=>`<div class="bar${vals[i]>g?' over':''}${dkey(d)===k?' today':''}"><span>${vals[i]?Math.round(vals[i]):''}</span><i style="height:${vals[i]/max*100}%"></i><b>${d.toLocaleDateString(undefined,{weekday:'narrow'})}</b></div>`).join('');
+}
+
+async function persist(ml){meals[ml.id]=ml;lsSave();render();if(col){try{await col.doc(ml.id).set(ml)}catch(e){$('err').textContent='Saved on this device only (sync failed).'}}}
+async function remove(id){delete meals[id];lsSave();render();if(col){try{await col.doc(id).delete()}catch(e){}}}
+async function saveGoals(){lsSave();render();if(col){try{await col.doc('_goals').set({goals})}catch(e){}}}
+
+function shrink(file,max,q){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res({blob:b,url:c.toDataURL('image/jpeg',q)}),'image/jpeg',q)};img.onerror=()=>rej(new Error('Could not read that image'));img.src=u})}
+
+const PROMPT=`You are a precise nutrition estimator. Identify every distinct food and drink in the meal and estimate each one's portion and nutrition. Use visual cues (plate ~26cm, utensils, hands) to judge portion size. Include cooking oils, sauces and dressings you can reasonably infer. If the user adds a note, trust it over the image.
+Return ONLY JSON: {"name":"short meal title","items":[{"name":"food","portion":"e.g. 150 g or 1 cup","kcal":0,"protein":0,"carbs":0,"fat":0,"fiber":0,"sugar":0}],"confidence":"low|medium|high"}
+Numbers are grams except kcal. If there is no food, return {"name":"No food found","items":[]}.`;
+
+async function analyze(file){
+const note=$('note').value.trim();
+if(!sample){$('err').textContent='Food recognition is unavailable in this view. Open the page on claude.ai while signed in.';return}
+$('err').textContent='';$('busy').classList.add('on');$('busyT').textContent=file?'Reading your plate…':'Working out the numbers…';
+try{
+let thumb='',opts={modelTier:'default'};
+if(file){const big=await shrink(file,1024,.85),sm=await shrink(file,200,.7);thumb=sm.url;opts.images=[big.blob]}
+const r=await sample.json(PROMPT+(note?`\nUser note: ${note}`:'')+(file?'':'\nNo photo: estimate from the description.'),opts);
+const items=(r&&Array.isArray(r.items)?r.items:[]).map(it=>({name:String(it.name||'Item').slice(0,80),portion:String(it.portion||'').slice(0,40),...Object.fromEntries(ALL.map(m=>[m.k,Math.round(num(it[m.k])*10)/10]))}));
+if(!items.length){$('err').textContent='No food recognised. Try another angle or add a description.';return}
+const now=new Date(),ts=dkey(cur)===dkey(now)?now.getTime():new Date(cur).setHours(now.getHours(),now.getMinutes());
+await persist({id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),date:dkey(cur),ts,name:String(r.name||'Meal').slice(0,60),items,thumb});
+$('note').value='';
+}catch(e){$('err').textContent=e&&e.code==='rate_limited'?'Too many requests. Wait a minute and try again.':e&&e.code==='not_granted'?'Permission to ask Claude was declined.':'Could not analyse that: '+(e&&e.message||e)}
+finally{$('busy').classList.remove('on');$('file').value=''}}
+
+$('file').addEventListener('change',e=>{const f=e.target.files[0];if(f)analyze(f)});
+const dr=$('drop');['dragover','dragenter'].forEach(t=>dr.addEventListener(t,e=>{e.preventDefault();dr.classList.add('over')}));
+['dragleave','drop'].forEach(t=>dr.addEventListener(t,()=>dr.classList.remove('over')));
+dr.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/'))analyze(f)});
+$('textOnly').addEventListener('click',()=>{if(!$('note').value.trim()){$('err').textContent='Describe what you ate first.';return}analyze(null)});
+$('prev').addEventListener('click',()=>{cur.setDate(cur.getDate()-1);render()});
+$('next').addEventListener('click',()=>{cur.setDate(cur.getDate()+1);render()});
+
+// goals
+$('goalsBtn').addEventListener('click',()=>{$('goalsF').innerHTML=ALL.map(m=>`<div><label for="g_${m.k}">${m.n}${m.k==='kcal'?' (kcal)':' (g)'}</label><input type="number" min="0" id="g_${m.k}" value="${num(goals[m.k])}"></div>`).join('');$('goalsD').showModal()});
+$('gCancel').addEventListener('click',()=>$('goalsD').close());
+$('gSave').addEventListener('click',()=>{for(const m of ALL)goals[m.k]=num($('g_'+m.k).value)||m.g;$('goalsD').close();saveGoals()});
+
+// edit
+let editing=null;
+const row=it=>`<tr><td><input type="text" value="${esc(it.name)}" data-f="name"></td>${['portion',...ALL.map(m=>m.k)].map(f=>`<td><input ${f==='portion'?'type="text"':'type="number" min="0" step="any"'} value="${esc(it[f]??'')}" data-f="${f}"></td>`).join('')}<td><button type="button" data-x aria-label="Remove item">×</button></td></tr>`;
+const head=`<tr><th>Item</th><th>Portion</th>${ALL.map(m=>`<th>${m.k==='kcal'?'kcal':m.n.slice(0,4)+'.'}</th>`).join('')}<th></th></tr>`;
+function openEdit(id){editing=JSON.parse(JSON.stringify(meals[id]));$('eName').value=editing.name;$('eTable').innerHTML=head+editing.items.map(row).join('');$('editD').showModal()}
+function readEdit(){return[...$('eTable').querySelectorAll('tr')].slice(1).map(tr=>{const o={};tr.querySelectorAll('input').forEach(i=>o[i.dataset.f]=i.type==='number'?num(i.value):i.value);return o})}
+$('eTable').addEventListener('click',e=>{if(e.target.matches('[data-x]'))e.target.closest('tr').remove()});
+$('eAdd').addEventListener('click',()=>$('eTable').insertAdjacentHTML('beforeend',row({name:'',portion:''})));
+$('eCancel').addEventListener('click',()=>$('editD').close());
+$('eSave').addEventListener('click',()=>{editing.name=$('eName').value.trim()||'Meal';editing.items=readEdit().filter(i=>i.name.trim());$('editD').close();persist(editing)});
+$('log').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.e)openEdit(b.dataset.e);if(b.dataset.d){if(b.dataset.c){remove(b.dataset.d)}else{b.dataset.c=1;b.textContent='Tap to confirm'}}});
+
+render();
+$('store').textContent='Saved on this device.';
+
+(async()=>{
+try{sample=await claude.use('sample')}catch(e){}
+try{db=await claude.use('db');const user=db&&await claude.use('user');uid=user&&await user.id()}catch(e){db=null}
+if(db&&uid){col=db.collection('data/users/'+uid);
+const t=setTimeout(()=>{$('store').textContent='Sync slow; saved on this device.'},10000);
+col.onSnapshot(snap=>{clearTimeout(t);if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)return;const m={};for(const d of snap.docs){const v=d.data();if(d.id==='_goals'){if(v.goals)goals={...goals,...v.goals}}else if(v&&v.date)m[d.id]={...v}}
+const local=meals;meals=m;
+if(!snap.metadata||!snap.metadata.fromCache){for(const id in local)if(!m[id]){meals[id]=local[id];col.doc(id).set(local[id]).catch(()=>{})}}
+lsSave();render();$('store').textContent='Synced to your account — private to you.'},()=>{clearTimeout(t);$('store').textContent='Sync unavailable; saved on this device.'})}
+})();
+}
+</script></body></html>
