@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Plate Macros</title>
-<meta name="claude:search" content="A food photo calorie and macro tracker. Snap or upload a picture of a meal and Claude estimates calories, protein, carbs, fat, fiber and sugar for each item, then logs it to the day. Shows daily rings against goals, a meal log you can edit, and a week chart. Like a photo food diary or nutrition log.">
+<meta name="claude:search" content="A food photo calorie and macro tracker. Snap a picture of a meal or speak what you ate and Claude estimates calories, protein, carbs, fat, fiber and sugar for each item, then logs it to the day. Shows daily rings against goals, a meal log you can edit, and a week chart. Like a photo food diary or nutrition log.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: friendly kitchen-scale precision, quick to use mid-meal
@@ -59,6 +59,7 @@ td input{padding:6px;min-width:56px}
 @keyframes s{to{transform:rotate(1turn)}}
 @media(prefers-reduced-motion:reduce){.spin{animation:none}.bar i{transition:none}}
 .err{color:var(--tom);font-size:14px}
+#mic[aria-pressed=true]{background:var(--tom);border-color:var(--tom);color:#fff}
 @media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}h1{font-size:28px}}
 </style></head><body><div class="wrap">
 <header><h1>Plate Macros</h1>
@@ -70,8 +71,8 @@ td input{padding:6px;min-width:56px}
 <div class="snap">
 <label class="drop" id="drop" for="file"><strong>Snap your food</strong><small>Take a photo or drop one here</small></label>
 <input type="file" id="file" accept="image/*" capture="environment">
-<textarea id="note" rows="2" placeholder="Optional: describe it, or add detail (e.g. “large bowl, cooked in butter”)"></textarea>
-<button class="pri" id="textOnly">Log from description</button>
+<textarea id="note" rows="2" placeholder="Describe it, speak it, or add detail to a photo (e.g. “large bowl, cooked in butter”)"></textarea>
+<div class="acts" style="margin:0"><button id="mic" hidden aria-pressed="false">Speak it</button><button class="pri" id="textOnly" style="flex:1">Log from description</button></div>
 <div class="busy" id="busy"><div class="spin"></div><span id="busyT">Reading your plate…</span></div>
 <div class="err" id="err"></div>
 <div class="mute" id="store"></div>
@@ -183,6 +184,25 @@ $('log').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 
 render();
 $('store').textContent='Saved on this device.';
+
+// dictation
+let dict=null,listening=false,base='';
+const mic=$('mic');
+mic.addEventListener('click',()=>{
+if(!dict)return;
+if(listening){mic.textContent='Finishing…';dict.stop().catch(()=>{});return}
+base=$('note').value.trim();$('err').textContent='';
+dict.start().catch(e=>{listening=false;setMic();if(e&&e.code==='not_granted'){mic.hidden=true;$('err').textContent='Microphone declined. You can still type.'}else if(e&&e.code!=='dismissed')$('err').textContent='Could not start the microphone.'})});
+function setMic(){mic.setAttribute('aria-pressed',listening);mic.textContent=listening?'■ Stop & log':'Speak it'}
+(async()=>{
+try{dict=await claude.use('dictation')}catch(e){}
+if(!dict)return;
+mic.hidden=false;
+dict.onPartial(({text})=>{$('note').value=(base?base+' ':'')+text});
+dict.onFinal(({text})=>{base=(base?base+' ':'')+text;$('note').value=base});
+dict.onState(({state,reason})=>{const was=listening;listening=state==='listening';setMic();
+if(was&&!listening){$('note').value=base;if(base&&reason!=='hidden')analyze(null)}});
+})();
 
 (async()=>{
 try{sample=await claude.use('sample')}catch(e){}
