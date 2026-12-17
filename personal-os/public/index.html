@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KIHL — Personal OS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F2F0EB'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%231C3FAA'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/vendor/xterm/css/xterm.css">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="os">
+  <aside class="sidebar">
+    <div class="label" aria-hidden="true">
+      <span class="stitch tl"></span><span class="stitch tr"></span><span class="stitch bl"></span><span class="stitch br"></span>
+      <div class="label-nums" id="label-nums"></div>
+    </div>
+    <div class="brand">KIHL<span class="brand-sub">personal os</span></div>
+
+    <nav class="ws-list" id="ws-list"></nav>
+
+    <div class="side-section">
+      <div class="side-head">Open in <span id="side-ws"></span></div>
+      <div class="launcher" id="launcher"></div>
+    </div>
+
+    <div class="side-foot">
+      <button class="linkish" id="open-folder" title="Open this workspace's folder">Folder ↗</button>
+      <span class="clock" id="clock"></span>
+    </div>
+  </aside>
+
+  <main class="desk-wrap">
+    <div class="desks" id="desks"></div>
+
+    <form class="talk" id="talk" autocomplete="off">
+      <span class="talk-mark">C</span>
+      <input id="talk-input" type="text" spellcheck="false" placeholder="Talk to Claude">
+      <span class="talk-ws" id="talk-ws"></span>
+      <button type="submit" class="talk-go" title="Start a Claude session with this message">⏎</button>
+    </form>
+  </main>
+</div>
+
+<script src="/vendor/xterm/lib/xterm.js"></script>
+<script src="/vendor/addon-fit/lib/addon-fit.js"></script>
+<script src="/vendor/addon-web-links/lib/addon-web-links.js"></script>
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>
