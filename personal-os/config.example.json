@@ -1,0 +1,9 @@
+{
+  "port": 4711,
+  "baseFolder": "~/PersonalOS",
+  "folders": {
+    "KIHL": "~/Documents/KIHL",
+    "Studies": "~/Documents/Uni"
+  },
+  "openBrowser": true
+}
